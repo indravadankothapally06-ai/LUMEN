@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class ExitTrigger : MonoBehaviour
@@ -5,6 +6,10 @@ public class ExitTrigger : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
-        if (LevelManager.Instance != null) LevelManager.Instance.LevelComplete();
+
+        if (LevelManager.Instance != null)
+        {
+            LevelManager.Instance.LevelComplete();
+        }
     }
 }
