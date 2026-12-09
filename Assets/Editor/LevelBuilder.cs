@@ -11,6 +11,7 @@ using UnityEngine.InputSystem.UI;
 public static class LevelBuilder
 {
     const string LevelFolder = "Assets/Scenes/Levels";
+    const string PlayerPrefabPath = "Assets/Prefabs/Player/Player.prefab";
     static Material floorM, wallM, mirrorM, recvM, doorM, switchM, srcM, exitM, beamM;
 
     [MenuItem("LUMEN/Build All Levels")]
@@ -25,6 +26,8 @@ public static class LevelBuilder
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!AssetDatabase.IsValidFolder(LevelFolder)) AssetDatabase.CreateFolder("Assets/Scenes", "Levels");
 
+        bool hasPlayerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath) != null;
+
         for (int n = 1; n <= 3; n++) BuildLevel(n, ui);
 
         List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>();
@@ -35,7 +38,9 @@ public static class LevelBuilder
         EditorBuildSettings.scenes = list.ToArray();
 
         AssetDatabase.SaveAssets();
-        EditorUtility.DisplayDialog("LUMEN", "Built Level_01, Level_02, Level_03 and updated the build list.", "OK");
+        string msg = "Built Level_01, Level_02, Level_03 and updated the build list.";
+        if (!hasPlayerPrefab) msg += "\n\nPlayer prefab not found at " + PlayerPrefabPath + ", so the temporary SimplePlayer was used.";
+        EditorUtility.DisplayDialog("LUMEN", msg, "OK");
     }
 
     static Material Mat(string name, Color c)
@@ -112,6 +117,30 @@ public static class LevelBuilder
         dc.switches = s;
     }
 
+    static string[] HintsFor(int n)
+    {
+        if (n == 1)
+            return new[]
+            {
+                "Stand near the mirror and press Q or E to rotate it.",
+                "Aim the beam at the receiver on the far wall to open the door.",
+                "Walk into the green zone behind the door to finish."
+            };
+        if (n == 2)
+            return new[]
+            {
+                "The divider wall has a gap. Aim the first mirror's beam through it.",
+                "The second mirror must send the beam into the receiver.",
+                "The door needs the receiver lit AND the red switch on. Press E at the switch."
+            };
+        return new[]
+        {
+            "Two beams, two receivers. Both receivers must be lit.",
+            "Each beam has its own mirror. Rotate them with Q or E.",
+            "The switch in the centre must also be on."
+        };
+    }
+
     static void BuildLevel(int n, GameObject uiPrefab)
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -151,20 +180,33 @@ public static class LevelBuilder
         GameObject marker = Box("ExitMarker", new Vector3(0, 0.02f, 12.5f), new Vector3(4, 0.04f, 3), exitM);
         Object.DestroyImmediate(marker.GetComponent<Collider>());
 
-        // Player
-        GameObject player = new GameObject("Player");
-        player.tag = "Player";
-        player.transform.position = new Vector3(0, 0.95f, -12);
-        CharacterController cc = player.AddComponent<CharacterController>();
-        cc.height = 1.8f;
-        cc.radius = 0.4f;
-        GameObject camGO = new GameObject("Main Camera");
-        camGO.tag = "MainCamera";
-        camGO.AddComponent<Camera>();
-        camGO.AddComponent<AudioListener>();
-        camGO.transform.SetParent(player.transform, false);
-        camGO.transform.localPosition = new Vector3(0, 0.7f, 0);
-        player.AddComponent<SimplePlayer>();
+        // Player: Person B's prefab if it exists, otherwise the temporary SimplePlayer
+        GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+        GameObject player;
+        if (playerPrefab != null)
+        {
+            player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.tag = "Player";
+            player.transform.position = new Vector3(0, 0.95f, -12);
+            player.transform.rotation = Quaternion.identity;
+        }
+        else
+        {
+            player = new GameObject("Player");
+            player.tag = "Player";
+            player.transform.position = new Vector3(0, 0.95f, -12);
+            CharacterController cc = player.AddComponent<CharacterController>();
+            cc.height = 1.8f;
+            cc.radius = 0.4f;
+            GameObject camGO = new GameObject("Main Camera");
+            camGO.tag = "MainCamera";
+            camGO.AddComponent<Camera>();
+            camGO.AddComponent<AudioListener>();
+            camGO.transform.SetParent(player.transform, false);
+            camGO.transform.localPosition = new Vector3(0, 0.7f, 0);
+            player.AddComponent<SimplePlayer>();
+        }
 
         // Puzzle
         if (n == 1)
@@ -206,6 +248,17 @@ public static class LevelBuilder
         LevelManager lm = new GameObject("LevelManager").AddComponent<LevelManager>();
         lm.nextSceneName = n < 3 ? "Level_0" + (n + 1) : "";
         PrefabUtility.InstantiatePrefab(uiPrefab);
+
+        // Person B's settings and hint managers (only added if the player prefab didn't already include them)
+        GameObject mgr = new GameObject("GameManagers");
+        if (Object.FindFirstObjectByType<GameplayManager>() == null)
+            mgr.AddComponent<GameplayManager>();
+        if (Object.FindFirstObjectByType<GamePolishManager>() == null)
+        {
+            GamePolishManager gp = mgr.AddComponent<GamePolishManager>();
+            gp.hints = HintsFor(n);
+        }
+
         GameObject es = new GameObject("EventSystem");
         es.AddComponent<EventSystem>();
 #if ENABLE_INPUT_SYSTEM
