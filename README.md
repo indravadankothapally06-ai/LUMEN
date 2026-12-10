@@ -7,8 +7,7 @@ LUMEN is a first-person light-and-mirror puzzle game made in Unity. Rotate mirro
 - **Language:** C#
 - **Third-party assets:** none (only Unity's own packages)
 
-**Project report:** [add link]
-**Explainer video:** [add YouTube link]
+
 
 ---
 
@@ -143,9 +142,11 @@ The project has a **LUMEN** menu in the Unity editor (from the scripts in `Asset
 
 | Member | Contribution |
 |---|---|
-| Person A | Environment and visuals: materials, pillars and wall panels, coloured lighting, door frames, glowing accents |
-| Person B | Player and gameplay systems: movement, look, sprint, jump, interaction, settings sliders, instructions and hints |
-| Person C | Puzzle mechanics, menus and level flow: beam and reflection, receiver, door, switch, plate, UI, main menu, level design, editor tools |
+| Person A/SE24UCSE102 | Environment and visuals: materials, pillars and wall panels, coloured lighting, door frames, glowing accents |
+| Person B/SE24UCSE012 | Player and gameplay systems: movement, look, sprint, jump, interaction, settings sliders, instructions and hints |
+| Person C/SE24UCSE056 | Puzzle mechanics, menus and level flow: beam and reflection, receiver, door, switch, plate, UI, main menu, level design, editor tools |
+| Person D/SE24UCSE253 | Presentation, documentation and repository overview: presentation slides, project documentation, and GitHub README |
+| Person E/SE24UCSE044 | Technical documentation and release management: Docs/PACKAGES.md (from Packages/manifest.json), Docs/SCRIPTS.md, build verification in Unity 6000.6.11f1, Windows standalone build, and GitHub Release (v1.0) packaging |
 
 Replace the roles above with names and roll numbers as needed.
 
