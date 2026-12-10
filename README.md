@@ -6,6 +6,9 @@ LUMEN is a first-person light-and-mirror puzzle game made in Unity. Rotate mirro
 - **Engine:** Unity 6000.6.11f1 (Built-in Render Pipeline)
 - **Language:** C#
 - **Third-party assets:** none (only Unity's own packages)
+- **Download playable game:** https://github.com/indravadankothapally06-ai/LUMEN/releases/tag/v1.0
+- **GitHub repository:** https://github.com/indravadankothapally06-ai/LUMEN
+- **Explainer video:** https://www.youtube.com/watch?v=8lm4w2ABTdc
 
 
 
